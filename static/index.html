@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AeroShield: GenAI-powered Urban Air Quality & Winter Smog Assistant helping families and communities adopt low-emission routines, indoor air hacks, and sustainable choices with clear quantified impact.">
+  <title>AeroShield — Urban Air Quality &amp; Winter Smog Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <path d="M16 3L5 7.5V15.5C5 22.4 9.7 28.6 16 30C22.3 28.6 27 22.4 27 15.5V7.5L16 3Z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2"/>
+          <path d="M10 15.5C12.2 13.3 14.3 13.3 16 15.5C17.7 17.7 19.8 17.7 22 15.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M10 20C12.2 18.2 14.3 18.2 16 20C17.7 21.8 19.8 21.8 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">AeroShield</h1>
+          <p class="brand-subtitle">Urban Air Quality &amp; Winter Smog Assistant</p>
+        </div>
+      </div>
+
+      <div class="header-controls" role="group" aria-label="Accessibility display preferences">
+        <button id="toggle-contrast" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
+          High Contrast
+        </button>
+        <button id="toggle-text-size" type="button" class="btn btn-outline btn-sm" aria-pressed="false">
+          Larger Text
+        </button>
+        <button id="print-plan-btn" type="button" class="btn btn-outline btn-sm">
+          Print Plan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout" tabindex="-1">
+    <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- Top Quick Presets & City Bar -->
+    <section class="card hero-card" aria-labelledby="setup-heading">
+      <div class="hero-header">
+        <div>
+          <h2 id="setup-heading">1. Tailor to Your City &amp; Household</h2>
+          <p class="muted">
+            Get real-time winter smog &amp; thermal inversion alerts, low-emission daily routines, budget-matched indoor air hacks, and quantified direct impact for your choices.
+          </p>
+        </div>
+        <span id="generation-badge" class="badge badge-neutral">Ready</span>
+      </div>
+
+      <nav class="preset-bar" aria-label="Winter smog city presets">
+        <span class="preset-label">Quick cities:</span>
+        <div id="preset-buttons" class="preset-list"></div>
+      </nav>
+
+      <form id="profile-form" class="profile-form" novalidate>
+        <div class="form-grid">
+          <fieldset class="fieldset">
+            <legend>Location &amp; Family Vulnerability</legend>
+            <div class="field">
+              <label for="city-input">City or Neighborhood <span aria-hidden="true">*</span></label>
+              <input id="city-input" name="city" type="text" value="New Delhi" required minlength="2" maxlength="80" autocomplete="address-level2" aria-describedby="city-hint">
+              <small id="city-hint" class="field-hint">Example: New Delhi, Lahore, Beijing, Milan, Salt Lake City, London</small>
+            </div>
+
+            <div class="field-row-3">
+              <div class="field">
+                <label for="household-size">People</label>
+                <input id="household-size" name="household_size" type="number" min="1" max="20" value="4">
+              </div>
+              <div class="field">
+                <label for="children-count">Children (&lt;12)</label>
+                <input id="children-count" name="children_count" type="number" min="0" max="15" value="1">
+              </div>
+              <div class="field">
+                <label for="seniors-count">Seniors (65+)</label>
+                <input id="seniors-count" name="seniors_count" type="number" min="0" max="15" value="1">
+              </div>
+            </div>
+
+            <label class="checkbox-field" for="respiratory-check">
+              <input id="respiratory-check" name="has_respiratory_sensitivity" type="checkbox" checked>
+              <span>Asthma, COPD, allergy, or respiratory sensitivity in home</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="fieldset">
+            <legend>Home, Heating &amp; Cooking Setup</legend>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="cooking-mode">Primary Cooking</label>
+                <select id="cooking-mode" name="cooking_mode">
+                  <option value="gas_unvented" selected>Gas stove (no hood)</option>
+                  <option value="gas_hood">Gas stove with exhaust hood</option>
+                  <option value="electric_induction">Electric / induction</option>
+                  <option value="biomass_kerosene">Biomass / kerosene</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="heating-mode">Winter Heating</label>
+                <select id="heating-mode" name="heating_mode">
+                  <option value="gas_heater" selected>Gas / central heater</option>
+                  <option value="electric_heat">Electric / heat pump</option>
+                  <option value="wood_coal">Wood / coal / fireplace</option>
+                  <option value="no_heating">No indoor heating</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label for="purifier-status">Air Filtration</label>
+                <select id="purifier-status" name="purifier_status">
+                  <option value="none" selected>No purifier yet</option>
+                  <option value="diy_corsirosenthal">DIY Box-Fan MERV-13</option>
+                  <option value="hepa_single">Single HEPA purifier</option>
+                  <option value="hepa_multi">Multi-room HEPA purifiers</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="home-seal">Window &amp; Door Sealing</label>
+                <select id="home-seal" name="home_seal_quality">
+                  <option value="drafty">Drafty / leaky gaps</option>
+                  <option value="average" selected>Average urban seal</option>
+                  <option value="well_sealed">Well-sealed double glass</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="checkbox-field" for="incense-check">
+              <input id="incense-check" name="uses_incense_or_candles" type="checkbox">
+              <span>Regularly burn incense, candles, or indoor dhoop</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="fieldset">
+            <legend>Mobility, Budget &amp; Daily Context</legend>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="commute-mode">Daily Commute</label>
+                <select id="commute-mode" name="commute_mode">
+                  <option value="car_fuel" selected>Petrol / diesel car</option>
+                  <option value="two_wheeler">Motorbike / scooter</option>
+                  <option value="public_transit">Metro / electric bus</option>
+                  <option value="walk_cycle">Walk / bicycle</option>
+                  <option value="work_from_home">Work / study from home</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="commute-km">Round-Trip Distance (km)</label>
+                <input id="commute-km" name="daily_commute_km" type="number" min="0" max="200" step="1" value="18">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="budget-tier">Action Budget Preference</label>
+              <select id="budget-tier" name="budget_tier">
+                <option value="zero_cost">Zero-cost habits only</option>
+                <option value="low_budget" selected>Low-budget DIY (&lt;$40)</option>
+                <option value="full_upgrade">Full home &amp; HEPA upgrades</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="lifestyle-notes">Optional Lifestyle Notes</label>
+              <input id="lifestyle-notes" name="lifestyle_notes" type="text" maxlength="320" placeholder="e.g., School pickup at 2:30 PM, toddler naps indoors">
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="form-actions">
+          <button id="generate-btn" type="submit" class="btn btn-primary">
+            Generate My Smog Action Plan
+          </button>
+          <button id="refresh-aq-btn" type="button" class="btn btn-secondary">
+            Check Live Air Only
+          </button>
+          <span id="loading-indicator" class="loading-text hidden" aria-hidden="true">
+            Fetching hyperlocal AQI &amp; synthesizing plan...
+          </span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Air Quality & Thermal Inversion Snapshot -->
+    <section class="card" aria-labelledby="aq-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="aq-heading">2. Live Air Quality &amp; Winter Inversion Status</h2>
+          <p id="aq-location-meta" class="muted">Loading hyperlocal conditions...</p>
+        </div>
+        <div class="badge-group">
+          <span id="household-risk-badge" class="badge badge-warning">Risk: --</span>
+          <span id="data-source-badge" class="badge badge-neutral">Source: --</span>
+        </div>
+      </div>
+
+      <div class="metrics-grid" role="region" aria-label="Current air pollutant and weather metrics">
+        <article class="metric-tile">
+          <span class="metric-label">US AQI</span>
+          <strong id="metric-aqi" class="metric-value">--</strong>
+          <span id="metric-aqi-cat" class="metric-sub">--</span>
+        </article>
+        <article class="metric-tile">
+          <span class="metric-label">Fine PM2.5</span>
+          <strong id="metric-pm25" class="metric-value">--</strong>
+          <span class="metric-sub">WHO 24h guideline: 15 µg/m³</span>
+        </article>
+        <article class="metric-tile">
+          <span class="metric-label">Winter Inversion</span>
+          <strong id="metric-inversion" class="metric-value metric-value-sm">--</strong>
+          <span id="metric-wind" class="metric-sub">Wind: --</span>
+        </article>
+        <article class="metric-tile">
+          <span class="metric-label">Best Window to Air Out</span>
+          <strong id="metric-vent-window" class="metric-value metric-value-sm">--</strong>
+          <span id="metric-vent-min" class="metric-sub">Lowest hourly dip</span>
+        </article>
+      </div>
+
+      <div class="inversion-box">
+        <p id="inversion-explanation" class="inversion-text">--</p>
+        <p id="ventilation-guidance" class="ventilation-text">--</p>
+      </div>
+
+      <div class="chart-wrapper">
+        <div class="chart-header">
+          <h3 id="chart-title">24-Hour PM2.5 Curve &amp; Safe Ventilation Window</h3>
+          <button id="toggle-hourly-table" type="button" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="hourly-table-container">
+            Show Hourly Data Table
+          </button>
+        </div>
+        <div id="chart-container" class="svg-chart-host"></div>
+        <div id="hourly-table-container" class="table-scroll hidden" tabindex="0"></div>
+      </div>
+    </section>
+
+    <!-- Executive Summary & Interactive Direct Impact Simulator -->
+    <section class="card" aria-labelledby="impact-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="impact-heading">3. Direct Impact of Your Choices</h2>
+          <p id="executive-summary" class="summary-lead">
+            Generate your personalized plan to see exact indoor PM2.5 reduction and emissions savings.
+          </p>
+        </div>
+      </div>
+
+      <div class="impact-dashboard">
+        <div class="impact-bars" aria-label="Before and after indoor air quality comparison">
+          <div class="bar-row">
+            <div class="bar-label-row">
+              <label for="impact-baseline-bar">Current Estimated Indoor PM2.5</label>
+              <strong id="impact-baseline-val">-- µg/m³</strong>
+            </div>
+            <progress id="impact-baseline-bar" class="progress-meter progress-danger" max="100" value="0">0%</progress>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label-row">
+              <label for="impact-projected-bar">Projected Indoor PM2.5 with Your Choices</label>
+              <strong id="impact-projected-val">-- µg/m³</strong>
+            </div>
+            <progress id="impact-projected-bar" class="progress-meter progress-safe" max="100" value="0">0%</progress>
+          </div>
+
+          <div class="impact-kpis">
+            <div class="kpi-box">
+              <span class="kpi-label">Indoor Exposure Drop</span>
+              <strong id="kpi-reduction-pct" class="kpi-number">--%</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Daily PM2.5 Avoided (Family)</span>
+              <strong id="kpi-inhaled-ug" class="kpi-number">-- µg/day</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Weekly Household Savings</span>
+              <strong id="kpi-co2-week" class="kpi-number">-- kg CO₂e</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Community Multiplier</span>
+              <strong id="kpi-community-co2" class="kpi-number">-- kg CO₂e</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="simulator-controls">
+          <div class="sim-top-row">
+            <h3>Interactive "What-If" Choice Simulator</h3>
+            <div class="community-select-wrap">
+              <label for="community-scale">Community scale:</label>
+              <select id="community-scale" name="community_households">
+                <option value="1">1 family</option>
+                <option value="25">25 households (building)</option>
+                <option value="100" selected>100 households (block)</option>
+                <option value="500">500 households (ward)</option>
+              </select>
+            </div>
+          </div>
+          <p id="impact-plain-summary" class="impact-plain-summary">--</p>
+          <div id="choice-checklist" class="choice-checklist" role="group" aria-label="Toggle recommended air quality actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabbed Action Plan -->
+    <section class="card" aria-labelledby="plan-heading">
+      <div class="section-header">
+        <h2 id="plan-heading">4. Personalized Action Playbook</h2>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Action playbook sections">
+        <button id="tab-routines" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-routines">
+          Low-Emission Daily Routines
+        </button>
+        <button id="tab-indoor" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-indoor" tabindex="-1">
+          Indoor Air Quality Hacks
+        </button>
+        <button id="tab-sustainable" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-sustainable" tabindex="-1">
+          Sustainable Swaps &amp; Community
+        </button>
+      </div>
+
+      <div id="panel-routines" class="tab-panel" role="tabpanel" aria-labelledby="tab-routines"></div>
+      <div id="panel-indoor" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-indoor"></div>
+      <div id="panel-sustainable" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-sustainable"></div>
+    </section>
+
+    <!-- Contextual Family & Community Q&A Assistant -->
+    <section class="card" aria-labelledby="chat-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="chat-heading">5. Ask AeroShield (Context-Aware Q&amp;A)</h2>
+          <p class="muted">
+            Ask a follow-up question tailored to your city's current smog curve and your family's profile.
+          </p>
+        </div>
+      </div>
+
+      <div class="starter-chips" role="group" aria-label="Suggested questions">
+        <button type="button" class="chip-btn" data-question="Can my children play outdoors today, and when is it safest?">
+          Kids outdoor play safety?
+        </button>
+        <button type="button" class="chip-btn" data-question="We cannot afford an expensive HEPA purifier. What is the highest-impact indoor hack under $35?">
+          Best indoor hack under $35?
+        </button>
+        <button type="button" class="chip-btn" data-question="What practical smog-reduction message should our apartment or school group share today?">
+          Community action message?
+        </button>
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <label for="chat-input" class="sr-only">Ask a question about today's air quality or routines</label>
+        <input id="chat-input" name="question" type="text" minlength="3" maxlength="400" required placeholder="Ask e.g. Is 7 AM morning walk safe, or should I dry laundry indoors?">
+        <button id="chat-submit-btn" type="submit" class="btn btn-primary">Ask Assistant</button>
+      </form>
+
+      <div id="chat-response-host" class="chat-response hidden" aria-live="polite"></div>
+    </section>
+
+    <footer class="site-footer">
+      <p id="safety-disclaimer">
+        Guidance is informational and grounded in environmental exposure science—not medical advice. Consult a clinician for asthma action plans or acute respiratory symptoms.
+      </p>
+      <p class="muted">
+        Live air quality &amp; meteorology powered by Open-Meteo; personalized guidance synthesized with Google Gemini 2.5 Flash.
+      </p>
+    </footer>
+  </main>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
