@@ -117,7 +117,7 @@ node --test tests/frontend.test.mjs
 2. On [Render](https://render.com), click **New → Blueprint** (uses `render.yaml`) or **New → Web Service**:
    - **Runtime:** Python (`PYTHON_VERSION=3.12.8`)
    - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (Render's default `gunicorn app:app` is also supported automatically via `gunicorn.conf.py` + `app/__init__.py`)
    - **Health Check Path:** `/api/health`
 3. Add Environment Variable:
    - `GEMINI_API_KEY` = your Gemini 2.5 Flash API key
